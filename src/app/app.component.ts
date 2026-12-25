@@ -50,10 +50,10 @@ interface PlannerCell {
 
 const CITIES: City[] = [
   {
-    name: 'London',
+    name: 'Newcastle',
     country: 'United Kingdom',
     flag: '🇬🇧',
-    who: 'You & your brother',
+    who: 'Your brother',
     zone: 'Europe/London',
     home: true,
     outsideName: 'you in London',
@@ -67,10 +67,10 @@ const CITIES: City[] = [
     outsideName: 'your sister in Edmonton',
   },
   {
-    name: 'Osogbo',
+    name: 'Ikirun',
     country: 'Nigeria',
     flag: '🇳🇬',
-    who: 'Mum & Your Wife',
+    who: 'Your Mum & Wife',
     zone: 'Africa/Lagos',
     outsideName: 'Mum & your wife in Osogbo',
   },
@@ -263,7 +263,14 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private offsetMinutes(date: Date, zone: string): number {
     const p = this.parts(date, zone);
-    const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    const asUtc = Date.UTC(
+      p.year,
+      p.month - 1,
+      p.day,
+      p.hour,
+      p.minute,
+      p.second,
+    );
     const truncated = Math.floor(date.getTime() / 1000) * 1000;
     return Math.round((asUtc - truncated) / 60000);
   }
@@ -287,7 +294,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private relativeLabel(date: Date, city: City): string {
     if (city.home) return 'Home time';
     const diff =
-      this.offsetMinutes(date, city.zone) - this.offsetMinutes(date, 'Europe/London');
+      this.offsetMinutes(date, city.zone) -
+      this.offsetMinutes(date, 'Europe/London');
     if (diff === 0) return 'Same time as London';
     const abs = Math.abs(diff);
     const hours = Math.floor(abs / 60);
@@ -328,15 +336,24 @@ export class AppComponent implements OnInit, OnDestroy {
     if (hour >= 17 && hour < 22)
       return { label: 'Evening — likely awake', tone: 'good', icon: 'sunset' };
     if (hour >= 22 && hour < 23)
-      return { label: 'Late evening — winding down', tone: 'warn', icon: 'moon' };
+      return {
+        label: 'Late evening — winding down',
+        tone: 'warn',
+        icon: 'moon',
+      };
     if (hour >= 5 && hour < 7)
-      return { label: 'Very early — probably still asleep', tone: 'warn', icon: 'sunrise' };
+      return {
+        label: 'Very early — probably still asleep',
+        tone: 'warn',
+        icon: 'sunrise',
+      };
     return { label: 'Night — likely asleep', tone: 'sleep', icon: 'moon' };
   }
 
   private digital(p: Parts, use24: boolean): { main: string; ampm: string } {
     const minute = String(p.minute).padStart(2, '0');
-    if (use24) return { main: `${String(p.hour).padStart(2, '0')}:${minute}`, ampm: '' };
+    if (use24)
+      return { main: `${String(p.hour).padStart(2, '0')}:${minute}`, ampm: '' };
     const hour = p.hour % 12 || 12;
     return { main: `${hour}:${minute}`, ampm: p.hour < 12 ? 'AM' : 'PM' };
   }
@@ -370,7 +387,9 @@ export class AppComponent implements OnInit, OnDestroy {
     const a = this.parts(from, zone);
     const b = this.parts(to, zone);
     return Math.round(
-      (Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / 86400000,
+      (Date.UTC(b.year, b.month - 1, b.day) -
+        Date.UTC(a.year, a.month - 1, a.day)) /
+        86400000,
     );
   }
 }
